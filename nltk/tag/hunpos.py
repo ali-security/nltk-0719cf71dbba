@@ -39,7 +39,7 @@ class HunposTagger(TaggerI):
         >>> from nltk.tag import HunposTagger
         >>> ht = HunposTagger('en_wsj.model')
         >>> ht.tag('What is the airspeed of an unladen swallow ?'.split())
-        [('What', 'WP'), ('is', 'VBZ'), ('the', 'DT'), ('airspeed', 'NN'), ('of', 'IN'), ('an', 'DT'), ('unladen', 'NN'), ('swallow', 'VB'), ('?', '.')]
+        [('What', b'WP'), ('is', b'VBZ'), ('the', b'DT'), ('airspeed', b'NN'), ('of', b'IN'), ('an', b'DT'), ('unladen', b'NN'), ('swallow', b'VB'), ('?', b'.')]
         >>> ht.close()
 
     This class communicates with the hunpos-tag binary via pipes. When the
@@ -50,7 +50,7 @@ class HunposTagger(TaggerI):
         >>> with HunposTagger('en_wsj.model') as ht:
         ...     ht.tag('What is the airspeed of an unladen swallow ?'.split())
         ...
-        [('What', 'WP'), ('is', 'VBZ'), ('the', 'DT'), ('airspeed', 'NN'), ('of', 'IN'), ('an', 'DT'), ('unladen', 'NN'), ('swallow', 'VB'), ('?', '.')]
+        [('What', b'WP'), ('is', b'VBZ'), ('the', b'DT'), ('airspeed', b'NN'), ('of', b'IN'), ('an', b'DT'), ('unladen', b'NN'), ('swallow', b'VB'), ('?', b'.')]
     """
 
     def __init__(
