@@ -15,6 +15,7 @@ import os
 from subprocess import PIPE, Popen
 
 from nltk.internals import find_binary, find_file
+from nltk.pathsec import validate_tool_path
 from nltk.tag.api import TaggerI
 
 _hunpos_url = "https://code.google.com/p/hunpos/"
@@ -34,6 +35,15 @@ class HunposTagger(TaggerI):
 
         >>> from nltk.test.setup_fixt import check_binary
         >>> check_binary('hunpos-tag')
+
+    The model is handed to the hunpos-tag subprocess, so it must live inside an
+    allowed NLTK data root (see ``nltk.data.path``); authorize the directory that
+    holds it first:
+
+        >>> import os, nltk
+        >>> from nltk.internals import find_file
+        >>> model = find_file('en_wsj.model', env_vars=('HUNPOS_TAGGER',), verbose=False)
+        >>> nltk.data.path.append(os.path.dirname(model))
 
     Example:
         >>> from nltk.tag import HunposTagger
@@ -93,6 +103,9 @@ class HunposTagger(TaggerI):
             path_to_model, env_vars=("HUNPOS_TAGGER",), verbose=verbose
         )
         self._encoding = encoding
+        # ``self._hunpos_model`` (from find_file) becomes argv to the hunpos-tag
+        # subprocess pathsec.open cannot wrap; bound it before spawning (GHSA-8mgp-746c-j5xp).
+        validate_tool_path(self._hunpos_model, context="HunposTagger.__init__")
         self._hunpos = Popen(
             [self._hunpos_bin, self._hunpos_model],
             shell=False,
@@ -122,7 +135,12 @@ class HunposTagger(TaggerI):
         The tokens should not contain any newline characters.
         """
         for token in tokens:
-            assert "\n" not in token, "Tokens should not contain newlines"
+            # Not an assert: python -O strips those, and a newline inside a token
+            # injects an extra line into the tagger's line-oriented stdin, which
+            # desynchronises every tag that follows.
+            newline = b"\n" if isinstance(token, bytes) else "\n"
+            if newline in token:
+                raise ValueError("Tokens should not contain newlines")
             if isinstance(token, str):
                 token = token.encode(self._encoding)
             self._hunpos.stdin.write(token + b"\n")
